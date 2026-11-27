@@ -1,0 +1,19 @@
+name = "barberlab-bot"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Адрес страницы Mini App на GitHub Pages
+WEBAPP_URL = "https://vampir228.github.io/barberlab-miniapp/"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "barberlab"
+database_id = "1c358839-861b-48a0-8f36-a13e4bf91e70"
+
+# Напоминания клиентам — каждые 5 минут
+[triggers]
+crons = ["*/5 * * * *"]
+
+[observability]
+enabled = true

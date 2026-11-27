@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>BARBER LAB</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d0d0d; --card:#161616; --card2:#1d1d1d; --line:#2a2a2a;
+    --text:#f2f0ec; --muted:#8c8a86; --dim:#5c5a57; --accent:#f2f0ec; --on-accent:#0d0d0d;
+    --ok:#9fb89a; --warn:#c9b27c; --bad:#c48a82;
+    --r:14px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Montserrat,-apple-system,"Segoe UI",Roboto,sans-serif}
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  input,textarea{font:inherit}
+  .hidden{display:none!important}
+  .wrap{max-width:560px;margin:0 auto;padding:0 18px calc(110px + env(safe-area-inset-bottom))}
+  .disp{font-family:Oswald,"Arial Narrow",sans-serif;letter-spacing:.02em;font-weight:500}
+  .lbl{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  h2.title{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:500;font-size:28px;letter-spacing:.02em;text-transform:uppercase;margin:18px 0 8px;line-height:1.1}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+
+  /* top */
+  .top{display:flex;justify-content:flex-end;padding:12px 0 0}
+  .lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .lang button{padding:5px 12px;font-size:11px;letter-spacing:.12em;color:var(--muted)}
+  .lang button.on{background:var(--text);color:var(--on-accent)}
+
+  /* hero */
+  .hero{text-align:center;padding:6px 0 22px}
+  .hero img{width:148px;height:148px;border-radius:50%;display:block;margin:0 auto 14px;box-shadow:0 0 0 1px var(--line)}
+  .hero .tag{color:var(--muted);font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+  .status{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--muted)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--dim)}
+  .dot.on{background:var(--ok);box-shadow:0 0 0 3px rgba(159,184,154,.15)}
+
+  .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:52px;border-radius:12px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:15px;letter-spacing:.02em;transition:opacity .15s}
+  .btn:active{opacity:.8}
+  .btn[disabled]{opacity:.35;pointer-events:none}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  .btn.sm{height:42px;font-size:13px;font-weight:500}
+  .next-free{text-align:center;color:var(--muted);font-size:12px;margin:10px 0 0}
+  .next-free b{color:var(--text);font-weight:500}
+
+  .sec{margin-top:30px}
+  .sec-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+  .sec-h a{font-size:12px;color:var(--muted);text-decoration:none;cursor:pointer}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 16px;border-top:1px solid var(--line)}
+  .row:first-child{border-top:0}
+  .row .n{font-weight:500}
+  .row .m{color:var(--muted);font-size:12px}
+  .row .p{white-space:nowrap;font-weight:500}
+
+  .map{position:relative;height:150px;background:#1a1a1a;cursor:pointer}
+  .map{overflow:hidden}
+  .map .osm{position:absolute;right:8px;bottom:6px;font-size:9px;color:var(--dim)}
+  .map iframe{position:absolute;left:0;top:-60px;width:100%;height:calc(100% + 120px);border:0;pointer-events:none;filter:grayscale(1) invert(.9) contrast(.85) brightness(.95)}
+  .map .pin{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--text);box-shadow:0 0 0 6px rgba(242,240,236,.18)}
+  .addr{padding:14px 16px 4px}
+  .addr .a{font-weight:500}
+  .addr .m{color:var(--muted);font-size:12px;margin-top:2px}
+  .actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px 16px 16px}
+  .actions button{height:40px;border:1px solid var(--line);border-radius:10px;font-size:12px;color:var(--text)}
+  .hours .row{padding:10px 16px}
+  .hours .row.today{background:var(--card2)}
+  .hours .row.today .n::after{content:" ·";color:var(--muted)}
+  .off{color:var(--dim)}
+
+  /* services */
+  .svc{display:flex;gap:14px;align-items:flex-start;padding:15px 16px;border-top:1px solid var(--line);cursor:pointer;transition:background .15s}
+  .svc:first-child{border-top:0}
+  .svc.on{background:var(--card2)}
+  .chk{flex:0 0 22px;height:22px;border:1px solid var(--dim);border-radius:50%;margin-top:1px;display:flex;align-items:center;justify-content:center}
+  .svc.on .chk{background:var(--text);border-color:var(--text)}
+  .svc.on .chk::after{content:"";width:6px;height:10px;border:solid var(--on-accent);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+  .svc .b{flex:1;min-width:0}
+  .svc .n{font-weight:500}
+  .svc .d{color:var(--muted);font-size:12px;margin-top:2px}
+  .svc .r{text-align:right;white-space:nowrap}
+  .svc .r .p{font-weight:500}
+  .svc .r .t{color:var(--muted);font-size:12px;margin-top:2px}
+
+  /* days & slots */
+  .picked{font-size:13px;color:var(--muted);margin:6px 0 18px}
+  .days{display:flex;gap:8px;overflow-x:auto;margin:0 -18px;padding:2px 18px 6px;scrollbar-width:none}
+  .days::-webkit-scrollbar{display:none}
+  .day{flex:0 0 58px;height:72px;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .day .w{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .day .d{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:500;font-size:22px;line-height:1}
+  .day .f{font-size:9px;color:var(--muted);letter-spacing:.04em}
+  .day.full,.day.closed{opacity:.35}
+  .day.on{background:var(--text);border-color:var(--text);color:var(--on-accent)}
+  .day.on .w,.day.on .f{color:#555}
+  .month{font-size:12px;color:var(--muted);margin:22px 0 10px;letter-spacing:.06em}
+  .slot-g{margin-top:16px}
+  .slot-g .lbl{margin-bottom:8px}
+  .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .slot{height:42px;border:1px solid var(--line);border-radius:10px;font-weight:500;font-size:14px}
+  .slot.on{background:var(--text);color:var(--on-accent);border-color:var(--text)}
+  .empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--line);border-radius:var(--r);margin-top:16px}
+
+  /* form */
+  .sum .row .m{font-size:13px}
+  .field{margin-top:14px}
+  .field label{display:block;margin-bottom:6px}
+  .field input,.field textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:13px 14px;outline:none;transition:border-color .15s}
+  .field input:focus,.field textarea:focus{border-color:var(--muted)}
+  .field textarea{resize:none;height:76px}
+  .phone{display:flex;gap:8px}
+  .phone input{flex:1}
+  .phone button{flex:0 0 auto;padding:0 14px;border:1px solid var(--line);border-radius:12px;font-size:12px;color:var(--muted)}
+  .err{color:var(--bad);font-size:13px;min-height:20px;margin-top:12px}
+  .note{color:var(--muted);font-size:12px;margin-top:6px}
+
+  /* done */
+  .done{text-align:center;padding:40px 0 10px}
+  .done .ic{width:64px;height:64px;border:1px solid var(--line);border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center}
+  .done .ic::after{content:"";width:12px;height:22px;border:solid var(--text);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-3px)}
+  .done p{color:var(--muted);font-size:13px;margin:6px auto 24px;max-width:320px}
+
+  /* my */
+  .bk{padding:16px}
+  .bk + .bk{border-top:1px solid var(--line)}
+  .bk .h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .bk .when{font-weight:600}
+  .chip{font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:4px 8px;border-radius:6px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .chip.new{color:var(--warn);border-color:rgba(201,178,124,.35)}
+  .chip.confirmed{color:var(--ok);border-color:rgba(159,184,154,.35)}
+  .chip.canceled{color:var(--bad);border-color:rgba(196,138,130,.3)}
+  .bk .s{color:var(--muted);font-size:13px;margin-top:6px}
+  .bk .ft{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+  .bk .ft .p{font-weight:500}
+  .bk .cancel{font-size:12px;color:var(--bad);padding:6px 0}
+  .bk.past{opacity:.55}
+
+  /* bottom bar */
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:linear-gradient(to top,var(--bg) 70%,rgba(13,13,13,0));padding:20px 18px calc(14px + env(safe-area-inset-bottom))}
+  .bar-in{max-width:524px;margin:0 auto}
+  .bar .info{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:10px}
+  .bar .info b{color:var(--text);font-weight:500}
+
+  .toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-80px);background:var(--text);color:var(--on-accent);padding:10px 16px;border-radius:10px;font-size:13px;transition:transform .25s;z-index:50;max-width:90%;text-align:center}
+  .toast.on{transform:translate(-50%,0)}
+  .spin{width:22px;height:22px;border:2px solid var(--line);border-top-color:var(--text);border-radius:50%;animation:sp .8s linear infinite;margin:40px auto}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .view{animation:fade .2s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .foot{text-align:center;color:var(--dim);font-size:11px;letter-spacing:.2em;margin-top:34px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="lang"><button data-l="ru">RU</button><button data-l="uz">UZ</button></div></div>
+  <main id="app"><div class="spin"></div></main>
+</div>
+<div class="bar hidden" id="bar"><div class="bar-in">
+  <div class="info hidden" id="barInfo"></div>
+  <button class="btn" id="barBtn"></button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData ? window.Telegram.WebApp : null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const I18N = {
+  ru: {
+    book: "Записаться", open_now: "Открыто · до {t}", closed_today: "Сегодня выходной", closed_now: "Закрыто · откроемся в {t}",
+    closed_until: "Закрыто · откроемся {d} в {t}",
+    next_free: "Ближайшее свободное время: <b>{d}, {t}</b>", today: "сегодня", tomorrow: "завтра",
+    services: "Услуги и цены", all: "Все услуги", location: "Как нас найти", hours: "Часы работы",
+    br: "Перерыв {a}–{b}", day_off: "выходной", call: "Позвонить", map: "Карта", route: "Маршрут",
+    my: "Мои записи", my_link: "Мои записи",
+    choose_svc: "Выберите услуги", choose_svc_sub: "Можно отметить несколько — время сложится",
+    next: "Далее", choose_time: "Дата и время", morning: "Утро", day: "День", evening: "Вечер",
+    no_slots: "На этот день свободного времени нет.<br>Выберите другой день.", closed_day: "В этот день мы не работаем",
+    free_n: "{n} своб.", none_free: "занято", off: "вых.",
+    confirm: "Подтверждение", name: "Ваше имя", phone: "Телефон", from_tg: "Из Telegram", comment: "Комментарий",
+    comment_ph: "Пожелания мастеру (необязательно)", book_btn: "Записаться", total: "Итого",
+    when: "Когда", svc_n: "Услуги",
+    sel_none: "Ничего не выбрано", sel: "Выбрано: {n}",
+    done_t: "Вы записаны", done_p: "Запись №{id} — {d}, {t}. Мастер подтвердит её, а за 2 часа до визита бот напомнит.",
+    home: "На главную",
+    my_empty: "У вас пока нет записей", cancel: "Отменить", cancel_q: "Отменить запись на {d}, {t}?",
+    canceled_ok: "Запись отменена",
+    st_new: "Ожидает", st_confirmed: "Подтверждена", st_canceled: "Отменена", st_done: "Завершена",
+    e_name: "Укажите имя", e_phone: "Проверьте номер телефона", e_tg: "Откройте приложение через бота в Telegram",
+    e_net: "Нет связи с сервером. Попробуйте ещё раз",
+    sum: "сум", h: "ч", m: "мин",
+    wd: ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"], wdl: ["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"],
+    mon: ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"],
+    monn: ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"],
+  },
+  uz: {
+    book: "Yozilish", open_now: "Ochiq · {t} gacha", closed_today: "Bugun dam olish kuni", closed_now: "Yopiq · {t} da ochamiz",
+    closed_until: "Yopiq · {d} {t} da ochamiz",
+    next_free: "Eng yaqin bo'sh vaqt: <b>{d}, {t}</b>", today: "bugun", tomorrow: "ertaga",
+    services: "Xizmatlar va narxlar", all: "Barcha xizmatlar", location: "Bizni qanday topish mumkin", hours: "Ish vaqti",
+    br: "Tanaffus {a}–{b}", day_off: "dam olish", call: "Qo'ng'iroq", map: "Xarita", route: "Yo'nalish",
+    my: "Yozilishlarim", my_link: "Yozilishlarim",
+    choose_svc: "Xizmatlarni tanlang", choose_svc_sub: "Bir nechtasini tanlash mumkin — vaqt qo'shiladi",
+    next: "Keyingi", choose_time: "Sana va vaqt", morning: "Ertalab", day: "Kunduzi", evening: "Kechqurun",
+    no_slots: "Bu kunda bo'sh vaqt yo'q.<br>Boshqa kunni tanlang.", closed_day: "Bu kunda ishlamaymiz",
+    free_n: "{n} bo'sh", none_free: "band", off: "dam",
+    confirm: "Tasdiqlash", name: "Ismingiz", phone: "Telefon", from_tg: "Telegramdan", comment: "Izoh",
+    comment_ph: "Ustaga istaklar (ixtiyoriy)", book_btn: "Yozilish", total: "Jami",
+    when: "Qachon", svc_n: "Xizmatlar",
+    sel_none: "Hech narsa tanlanmagan", sel: "Tanlandi: {n}",
+    done_t: "Siz yozildingiz", done_p: "Yozilish №{id} — {d}, {t}. Usta uni tasdiqlaydi, tashrifdan 2 soat oldin bot eslatadi.",
+    home: "Bosh sahifa",
+    my_empty: "Sizda hali yozilishlar yo'q", cancel: "Bekor qilish", cancel_q: "{d}, {t} dagi yozilish bekor qilinsinmi?",
+    canceled_ok: "Yozilish bekor qilindi",
+    st_new: "Kutilmoqda", st_confirmed: "Tasdiqlangan", st_canceled: "Bekor qilingan", st_done: "Yakunlangan",
+    e_name: "Ismingizni kiriting", e_phone: "Telefon raqamini tekshiring", e_tg: "Ilovani Telegramdagi bot orqali oching",
+    e_net: "Server bilan aloqa yo'q. Qayta urinib ko'ring",
+    sum: "so'm", h: "soat", m: "daq",
+    wd: ["Du","Se","Ch","Pa","Ju","Sh","Ya"], wdl: ["Dushanba","Seshanba","Chorshanba","Payshanba","Juma","Shanba","Yakshanba"],
+    mon: ["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentabr","oktabr","noyabr","dekabr"],
+    monn: ["Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"],
+  },
+};
+
+function pickLang() {
+  const q = new URLSearchParams(location.search).get("lang");
+  const saved = localStorage.getItem("bl_lang");
+  if (saved === "ru" || saved === "uz") return saved;
+  if (q === "ru" || q === "uz") return q;
+  const code = (tg && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || navigator.language || "";
+  return code.startsWith("uz") ? "uz" : "ru";
+}
+let lang = pickLang();
+const L = (k, v = {}) => String(I18N[lang][k]).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "");
+const loc = o => (o && typeof o === "object") ? (o[lang] || o.ru) : o;
+const money = n => n.toLocaleString("ru-RU").replace(/ |,/g, " ") + " " + L("sum");
+const dur = m => { const h = Math.floor(m / 60), r = m % 60; return [h ? `${h} ${L("h")}` : "", r ? `${r} ${L("m")}` : ""].filter(Boolean).join(" "); };
+const toMin = s => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
+const hm = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+function dateLabel(iso, withWd = true) {
+  const d = new Date(iso + "T00:00:00");
+  const s = lang === "uz" ? `${d.getDate()}-${I18N.uz.mon[d.getMonth()]}` : `${d.getDate()} ${I18N.ru.mon[d.getMonth()]}`;
+  return withWd ? `${s}, ${I18N[lang].wd[(d.getDay() + 6) % 7]}` : s;
+}
+function relDay(iso) {
+  if (!INFO) return dateLabel(iso);
+  const t0 = new Date(INFO.today + "T00:00:00"), d = new Date(iso + "T00:00:00");
+  const diff = Math.round((d - t0) / 864e5);
+  return diff === 0 ? L("today") : diff === 1 ? L("tomorrow") : dateLabel(iso);
+}
+
+function haptic(kind = "light") { try { kind === "light" || kind === "medium" ? tg.HapticFeedback.impactOccurred(kind) : tg.HapticFeedback.notificationOccurred(kind); } catch (e) {} }
+function toast(text) { const t = $("toast"); t.textContent = text; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2400); }
+function openLink(url) { if (tg) tg.openLink(url); else window.open(url, "_blank"); }
+
+const API_BASE = "https://barberlab-bot.maison-bot.workers.dev";
+
+async function api(path, opts = {}) {
+  let r;
+  try {
+    r = await fetch(API_BASE + path, {...opts, headers: {"Content-Type": "application/json", "X-Lang": lang,
+      "X-Init-Data": tg ? tg.initData : "", ...(opts.headers || {})}});
+  } catch (e) { throw new Error(L("e_net")); }
+  const text = await r.text();
+  let data = null; try { data = JSON.parse(text); } catch (e) {}
+  if (!r.ok) throw new Error((data && data.error) || text || L("e_net"));
+  return data;
+}
+
+// ---------- state ----------
+let INFO = null, SLOTS = null, view = "home", stack = [];
+const sel = { services: JSON.parse(localStorage.getItem("bl_svc") || "[]"), date: null, time: null };
+let sending = false;
+const svcBy = k => INFO.services.find(s => s.key === k);
+const selDur = () => sel.services.reduce((a, k) => a + (svcBy(k)?.duration || 0), 0);
+const selPrice = () => sel.services.reduce((a, k) => a + (svcBy(k)?.price || 0), 0);
+
+function go(v, push = true) {
+  if (push && v !== view) stack.push(view);
+  view = v; render(); window.scrollTo(0, 0);
+}
+function back() { if (stack.length) { view = stack.pop(); render(); window.scrollTo(0, 0); } }
+function home() { stack = []; go("home", false); }
+
+// ---------- views ----------
+function render() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.l === lang));
+  if (!INFO) return;
+  const app = $("app");
+  app.innerHTML = `<div class="view">${({home: vHome, services: vServices, time: vTime, confirm: vConfirm, done: vDone, my: vMy})[view]()}</div>`;
+  bind[view] && bind[view]();
+  updateBar();
+  if (tg) stack.length && view !== "done" ? tg.BackButton.show() : tg.BackButton.hide();
+}
+
+function statusLine() {
+  const now = toMin(INFO.now);
+  if (INFO.open_now) return `<span class="dot on"></span>${L("open_now", {t: INFO.today_hours[1]})}`;
+  if (INFO.today_hours && now < toMin(INFO.today_hours[0])) return `<span class="dot"></span>${L("closed_now", {t: INFO.today_hours[0]})}`;
+  // next working day
+  const wd0 = (new Date(INFO.today + "T00:00:00").getDay() + 6) % 7;
+  for (let i = 1; i <= 7; i++) {
+    const h = INFO.hours[(wd0 + i) % 7];
+    if (h.open) return `<span class="dot"></span>${L("closed_until", {d: i === 1 ? L("tomorrow") : I18N[lang].wdl[(wd0 + i) % 7].toLowerCase(), t: h.open})}`;
+  }
+  return `<span class="dot"></span>${L("closed_today")}`;
+}
+
+function vHome() {
+  const wd0 = (new Date(INFO.today + "T00:00:00").getDay() + 6) % 7;
+  const nf = nextFree();
+  const top = INFO.services.slice(0, 5);
+  const landmark = loc(INFO.landmark);
+  return `
+  <div class="hero">
+    <img src="img/logo_256.png" alt="BARBER LAB">
+    <div class="tag">${esc(loc(INFO.tagline))}</div>
+    <div class="status">${statusLine()}</div>
+  </div>
+  <button class="btn" data-act="book">${L("book")}</button>
+  ${nf ? `<div class="next-free">${L("next_free", {d: relDay(nf.date), t: nf.time})}</div>` : ""}
+
+  <div class="sec">
+    <div class="sec-h"><span class="lbl">${L("services")}</span><a data-act="book">${L("all")} →</a></div>
+    <div class="card">${top.map(s => `
+      <div class="row" data-svc="${s.key}"><div><div class="n">${esc(loc(s.name))}</div><div class="m">${dur(s.duration)}</div></div>
+      <div class="p">${money(s.price)}</div></div>`).join("")}
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="lbl">${L("location")}</span></div>
+    <div class="card">
+      <div class="map" data-act="map">
+        <iframe loading="lazy" tabindex="-1" src="https://www.openstreetmap.org/export/embed.html?bbox=${INFO.lon - .004},${INFO.lat - .0022},${INFO.lon + .004},${INFO.lat + .0022}&layer=mapnik"></iframe>
+        <div class="pin"></div><span class="osm">© OpenStreetMap</span>
+      </div>
+      <div class="addr"><div class="a">${esc(loc(INFO.address))}</div>${landmark ? `<div class="m">${esc(landmark)}</div>` : ""}</div>
+      <div class="actions">
+        <button data-act="map">${L("map")}</button>
+        <button data-act="route">${L("route")}</button>
+        <button data-act="call">${L("call")}</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="lbl">${L("hours")}</span></div>
+    <div class="card hours">${INFO.hours.map(h => `
+      <div class="row${h.wd === wd0 ? " today" : ""}"><span class="n">${I18N[lang].wdl[h.wd]}</span>
+      <span class="${h.open ? "" : "off"}">${h.open ? `${h.open} – ${h.close}` : L("day_off")}</span></div>`).join("")}
+      ${INFO.break ? `<div class="row"><span class="m">${L("br", {a: INFO.break[0], b: INFO.break[1]})}</span></div>` : ""}
+    </div>
+  </div>
+
+  <div class="sec"><button class="btn ghost sm" data-act="my">${L("my_link")}</button></div>
+  <div class="foot">
+    ${INFO.instagram ? `<a style="color:inherit;text-decoration:none" data-act="ig">@${esc(INFO.instagram)}</a> · ` : ""}${esc(INFO.phone)}
+  </div>`;
+}
+
+function vServices() {
+  return `
+  <h2 class="title">${L("choose_svc")}</h2>
+  <p class="sub">${L("choose_svc_sub")}</p>
+  <div class="card">${INFO.services.map(s => `
+    <div class="svc${sel.services.includes(s.key) ? " on" : ""}" data-key="${s.key}">
+      <div class="chk"></div>
+      <div class="b"><div class="n">${esc(loc(s.name))}</div>${loc(s.desc) ? `<div class="d">${esc(loc(s.desc))}</div>` : ""}</div>
+      <div class="r"><div class="p">${money(s.price)}</div><div class="t">${dur(s.duration)}</div></div>
+    </div>`).join("")}
+  </div>`;
+}
+
+function vTime() {
+  const names = sel.services.map(k => loc(svcBy(k).name)).join(" + ");
+  if (!SLOTS) return `<h2 class="title">${L("choose_time")}</h2><p class="picked">${esc(names)} · ${dur(selDur())}</p><div class="spin"></div>`;
+  const day = SLOTS.days.find(d => d.date === sel.date) || SLOTS.days[0];
+  const dObj = new Date(day.date + "T00:00:00");
+  let slotsHtml;
+  if (!day.open) slotsHtml = `<div class="empty">${L("closed_day")}</div>`;
+  else if (!day.slots.length) slotsHtml = `<div class="empty">${L("no_slots")}</div>`;
+  else {
+    const groups = [["morning", 0, 720], ["day", 720, 1020], ["evening", 1020, 1440]];
+    slotsHtml = groups.map(([k, a, b]) => {
+      const s = day.slots.filter(t => toMin(t) >= a && toMin(t) < b);
+      return s.length ? `<div class="slot-g"><div class="lbl">${L(k)}</div><div class="slots">${
+        s.map(t => `<button class="slot${sel.time === t && sel.date === day.date ? " on" : ""}" data-t="${t}">${t}</button>`).join("")}</div></div>` : "";
+    }).join("");
+  }
+  return `
+  <h2 class="title">${L("choose_time")}</h2>
+  <p class="picked">${esc(names)} · ${dur(selDur())}</p>
+  <div class="days" id="days">${SLOTS.days.map(d => {
+    const cls = !d.open ? " closed" : !d.slots.length ? " full" : "";
+    const f = !d.open ? L("off") : d.slots.length ? L("free_n", {n: d.slots.length}) : L("none_free");
+    return `<button class="day${cls}${d.date === day.date ? " on" : ""}" data-d="${d.date}">
+      <span class="w">${I18N[lang].wd[d.wd]}</span><span class="d">${d.day}</span><span class="f">${f}</span></button>`;
+  }).join("")}</div>
+  <div class="month">${I18N[lang].monn[dObj.getMonth()]} · ${I18N[lang].wdl[day.wd]}${day.hours ? ` · ${day.hours[0]}–${day.hours[1]}` : ""}</div>
+  ${slotsHtml}`;
+}
+
+function vConfirm() {
+  const saved = JSON.parse(localStorage.getItem("bl_form") || "{}");
+  const u = tg && tg.initDataUnsafe.user;
+  const end = hm(toMin(sel.time) + selDur());
+  return `
+  <h2 class="title">${L("confirm")}</h2>
+  <p class="sub">BARBER LAB · ${esc(loc(INFO.address))}</p>
+  <div class="card sum">
+    <div class="row"><span class="m">${L("when")}</span><span class="n">${dateLabel(sel.date)}, ${sel.time}–${end}</span></div>
+    ${sel.services.map(k => { const s = svcBy(k); return `<div class="row"><span>${esc(loc(s.name))}</span><span class="p">${money(s.price)}</span></div>`; }).join("")}
+    <div class="row"><span class="n">${L("total")} · ${dur(selDur())}</span><span class="p">${money(selPrice())}</span></div>
+  </div>
+  <div class="field"><label class="lbl">${L("name")}</label><input id="fName" autocomplete="given-name" maxlength="64" value="${esc(saved.name || (u && u.first_name) || "")}"></div>
+  <div class="field"><label class="lbl">${L("phone")}</label>
+    <div class="phone"><input id="fPhone" type="tel" inputmode="tel" placeholder="+998 __ ___ __ __" value="${esc(saved.phone || "")}">
+    ${tg && tg.isVersionAtLeast("6.9") ? `<button id="btnContact">${L("from_tg")}</button>` : ""}</div></div>
+  <div class="field"><label class="lbl">${L("comment")}</label><textarea id="fComment" maxlength="300" placeholder="${L("comment_ph")}"></textarea></div>
+  <div class="err" id="err"></div>`;
+}
+
+function vDone() {
+  const b = window._lastBooking;
+  return `<div class="done">
+    <div class="ic"></div>
+    <h2 class="title" style="margin:0">${L("done_t")}</h2>
+    <p>${L("done_p", {id: b.id, d: dateLabel(b.date), t: b.time})}</p>
+    <button class="btn" data-act="my">${L("my")}</button>
+    <div style="height:10px"></div>
+    <button class="btn ghost" data-act="home">${L("home")}</button>
+  </div>`;
+}
+
+let MY = null;
+function vMy() {
+  let body;
+  if (!tg) body = `<div class="empty">${L("e_tg")}</div>`;
+  else if (!MY) body = `<div class="spin"></div>`;
+  else if (!MY.length) body = `<div class="empty">${L("my_empty")}</div><div style="height:16px"></div><button class="btn" data-act="book">${L("book")}</button>`;
+  else body = `<div class="card">${MY.map(b => {
+    const active = b.upcoming && (b.status === "new" || b.status === "confirmed");
+    return `<div class="bk${active ? "" : " past"}">
+      <div class="h"><span class="when">${dateLabel(b.date)}, ${b.time}–${b.end}</span><span class="chip ${b.status}">${L("st_" + b.status)}</span></div>
+      <div class="s">${b.services.map(k => esc(svcBy(k) ? loc(svcBy(k).name) : k)).join(" + ")}</div>
+      <div class="ft"><span class="p">${money(b.price)}</span>${active ? `<button class="cancel" data-id="${b.id}" data-d="${b.date}" data-t="${b.time}">${L("cancel")}</button>` : ""}</div>
+    </div>`; }).join("")}</div>`;
+  return `<h2 class="title">${L("my")}</h2><p class="sub">BARBER LAB</p>${body}`;
+}
+
+// ---------- bindings ----------
+function nextFree() {
+  if (!SLOTS) return null;
+  for (const d of SLOTS.days) if (d.slots.length) return {date: d.date, time: d.slots[0]};
+  return null;
+}
+
+async function loadSlots() {
+  SLOTS = null;
+  const keys = sel.services.length ? sel.services : [];
+  try {
+    SLOTS = await api("/api/slots?services=" + encodeURIComponent(keys.join(",")));
+  } catch (e) { toast(e.message); SLOTS = {days: []}; }
+}
+
+async function startBooking() { go("services"); }
+
+const bind = {
+  home() {
+    document.querySelectorAll("[data-svc]").forEach(r => r.onclick = () => {
+      if (!sel.services.includes(r.dataset.svc)) sel.services = [r.dataset.svc];
+      saveSel(); go("services");
+    });
+  },
+  services() {
+    document.querySelectorAll(".svc").forEach(el => el.onclick = () => {
+      const k = el.dataset.key, i = sel.services.indexOf(k);
+      i >= 0 ? sel.services.splice(i, 1) : sel.services.push(k);
+      saveSel(); haptic(); el.classList.toggle("on", i < 0); updateBar();
+    });
+  },
+  time() {
+    const days = $("days");
+    if (days) {
+      const on = days.querySelector(".on"); if (on) days.scrollLeft = Math.max(0, on.offsetLeft - 18 - days.clientWidth / 2 + 29);
+      days.querySelectorAll(".day").forEach(b => b.onclick = () => {
+        const sl = days.scrollLeft; sel.date = b.dataset.d; sel.time = null; haptic(); render(); $("days").scrollLeft = sl;
+      });
+    }
+    document.querySelectorAll(".slot").forEach(b => b.onclick = () => {
+      sel.time = b.dataset.t; haptic();
+      document.querySelectorAll(".slot").forEach(x => x.classList.toggle("on", x === b)); updateBar();
+    });
+  },
+  confirm() {
+    const bc = $("btnContact");
+    if (bc) bc.onclick = () => tg.requestContact((ok, res) => {
+      const p = ok && res && res.responseUnsafe && res.responseUnsafe.contact && res.responseUnsafe.contact.phone_number;
+      if (p) $("fPhone").value = (p.startsWith("+") ? "" : "+") + p;
+    });
+  },
+  my() {
+    document.querySelectorAll(".cancel").forEach(b => b.onclick = () => {
+      const q = L("cancel_q", {d: dateLabel(b.dataset.d, false), t: b.dataset.t});
+      const doIt = async ok => {
+        if (!ok) return;
+        try {
+          await api("/api/cancel", {method: "POST", body: JSON.stringify({initData: tg.initData, lang, id: +b.dataset.id})});
+          haptic("success"); toast(L("canceled_ok")); await loadMy(); loadSlots().then(() => view === "home" && render());
+        } catch (e) { haptic("error"); toast(e.message); }
+      };
+      tg ? tg.showConfirm(q, doIt) : doIt(confirm(q));
+    });
+  },
+};
+
+async function loadMy() {
+  if (!tg) return;
+  try { MY = (await api("/api/my")).bookings; } catch (e) { MY = []; toast(e.message); }
+  if (view === "my") render();
+}
+
+function saveSel() { localStorage.setItem("bl_svc", JSON.stringify(sel.services)); }
+
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-act]"); if (!a) return;
+  const act = a.dataset.act; haptic();
+  if (act === "book") go("services");
+  else if (act === "home") home();
+  else if (act === "my") { MY = null; go("my"); loadMy(); }
+  else if (act === "map") openLink(`https://yandex.uz/maps/?pt=${INFO.lon},${INFO.lat}&z=17&l=map`);
+  else if (act === "route") openLink(`https://www.google.com/maps/dir/?api=1&destination=${INFO.lat},${INFO.lon}`);
+  else if (act === "call") openLink("tel:" + INFO.phone.replace(/[^\d+]/g, ""));
+  else if (act === "ig") openLink("https://instagram.com/" + INFO.instagram);
+});
+
+document.querySelectorAll(".lang button").forEach(b => b.onclick = () => {
+  lang = b.dataset.l; localStorage.setItem("bl_lang", lang); haptic(); render();
+});
+
+// ---------- bottom bar ----------
+function updateBar() {
+  const bar = $("bar"), info = $("barInfo"), btn = $("barBtn");
+  let show = false, text = "", disabled = false, infoHtml = "";
+  if (view === "services") {
+    show = true; text = L("next"); disabled = !sel.services.length;
+    infoHtml = sel.services.length
+      ? `<span>${L("sel", {n: sel.services.length})} · ${dur(selDur())}</span><b>${money(selPrice())}</b>`
+      : `<span>${L("sel_none")}</span>`;
+  } else if (view === "time") {
+    show = true; text = L("next"); disabled = !sel.time;
+    infoHtml = sel.time ? `<span>${dateLabel(sel.date)}</span><b>${sel.time}–${hm(toMin(sel.time) + selDur())}</b>` : "";
+  } else if (view === "confirm") {
+    show = true; text = sending ? "…" : L("book_btn"); disabled = sending;
+    infoHtml = `<span>${L("total")}</span><b>${money(selPrice())}</b>`;
+  }
+  bar.classList.toggle("hidden", !show);
+  info.classList.toggle("hidden", !infoHtml); info.innerHTML = infoHtml;
+  btn.textContent = text; btn.disabled = disabled;
+}
+
+$("barBtn").onclick = async () => {
+  haptic("medium");
+  if (view === "services") {
+    go("time"); await loadSlots();
+    if (!sel.date || !SLOTS.days.some(d => d.date === sel.date)) {
+      const first = SLOTS.days.find(d => d.slots.length) || SLOTS.days[0];
+      sel.date = first && first.date;
+    }
+    if (sel.time && !(SLOTS.days.find(d => d.date === sel.date)?.slots || []).includes(sel.time)) sel.time = null;
+    if (view === "time") render();
+  } else if (view === "time") {
+    go("confirm");
+  } else if (view === "confirm") submit();
+};
+
+async function submit() {
+  if (sending) return;
+  const name = $("fName").value.trim(), phone = $("fPhone").value.trim(), comment = $("fComment").value.trim();
+  const err = m => { $("err").textContent = m; haptic("error"); };
+  if (!tg) return err(L("e_tg"));
+  if (!name) return err(L("e_name"));
+  if (phone.replace(/\D/g, "").length < 9) return err(L("e_phone"));
+  localStorage.setItem("bl_form", JSON.stringify({name, phone}));
+  sending = true; updateBar(); $("err").textContent = "";
+  try {
+    const r = await api("/api/book", {method: "POST", body: JSON.stringify({
+      initData: tg.initData, lang, services: sel.services, date: sel.date, time: sel.time, name, phone, comment})});
+    window._lastBooking = r; haptic("success");
+    sel.time = null; stack = []; sending = false;
+    go("done", false); loadSlots();
+  } catch (e) {
+    sending = false; updateBar(); err(e.message);
+    if (/занят|band/i.test(e.message)) { await loadSlots(); }
+  }
+}
+
+// ---------- init ----------
+if (tg) {
+  tg.ready(); tg.expand();
+  try { tg.setHeaderColor("#0d0d0d"); tg.setBackgroundColor("#0d0d0d"); tg.setBottomBarColor && tg.setBottomBarColor("#0d0d0d"); } catch (e) {}
+  tg.BackButton.onClick(() => { haptic(); back(); });
+}
+render();
+(async () => {
+  try {
+    INFO = await api("/api/info");
+    sel.services = sel.services.filter(k => INFO.services.some(s => s.key === k));
+    await loadSlots();
+    render();
+  } catch (e) {
+    $("app").innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+  }
+})();
+</script>
+</body>
+</html>
